@@ -1,0 +1,22 @@
+[project]
+name = "bailian-mcp"
+version = "0.1.0"
+description = "MCP server exposing Alibaba Cloud Bailian text-to-image and text-to-speech capabilities"
+requires-python = ">=3.11"
+dependencies = [
+    "dashscope>=1.25.20",
+    "mcp[cli]>=1.27.2",
+]
+
+[project.scripts]
+bailian-mcp = "bailian_mcp.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

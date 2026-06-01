@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest", "--headless"]
+    },
+    "bailian": {
+      "command": "uv",
+      "args": ["run", "--directory", "D:/codebase/python/bailian-mcp", "python", "-m", "bailian_mcp.server"]
+    }
+  }
+}
