@@ -1,12 +1,12 @@
-import os
 import base64
 import requests
 from http import HTTPStatus
 from urllib.parse import urlparse, unquote
 from pathlib import PurePosixPath
 import dashscope
+from loguru import logger
 
-from bailian_mcp.config import API_KEY, OUTPUT_DIR, BASE_URL
+from bailian_mcp.config import get_api_key, OUTPUT_DIR, BASE_URL
 
 
 def text_to_speech(
@@ -27,17 +27,24 @@ def text_to_speech(
     Returns:
         包含生成音频信息的字典
     """
+    logger.info("text_to_speech called | text={!r}, voice={}, model={}, language_type={}", text, voice, model, language_type)
+
     dashscope.base_http_api_url = BASE_URL
 
-    response = dashscope.MultiModalConversation.call(
-        model=model,
-        api_key=API_KEY,
-        text=text,
-        voice=voice,
-        language_type=language_type,
-    )
+    try:
+        response = dashscope.MultiModalConversation.call(
+            model=model,
+            api_key=get_api_key(),
+            text=text,
+            voice=voice,
+            language_type=language_type,
+        )
+    except Exception as e:
+        logger.error("Error executing tool text_to_speech: {}", e)
+        raise
 
     if response.status_code != HTTPStatus.OK:
+        logger.error("text_to_speech failed | code={}, message={}", response.code, response.message)
         raise RuntimeError(f"TTS failed: code={response.code}, message={response.message}")
 
     audio = response.output.audio
@@ -53,6 +60,7 @@ def text_to_speech(
         # Base64 encoded data
         data = audio.get("data")
         if not data:
+            logger.error("text_to_speech failed | no audio data in response")
             raise RuntimeError("No audio data in response")
         audio_data = base64.b64decode(data)
         file_name = f"{audio_id or 'tts'}.wav"
@@ -63,7 +71,7 @@ def text_to_speech(
     usage = response.usage
     characters = usage.get("characters", 0) if usage else 0
 
-    return {
+    result_data = {
         "audio_id": audio_id,
         "model": model,
         "voice": voice,
@@ -72,3 +80,5 @@ def text_to_speech(
         "expires_at": expires_at,
         "characters": characters,
     }
+    logger.info("text_to_speech done | audio_id={}, model={}, local_path={}", audio_id, model, local_path)
+    return result_data

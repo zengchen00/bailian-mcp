@@ -5,6 +5,7 @@ description = "MCP server exposing Alibaba Cloud Bailian text-to-image and text-
 requires-python = ">=3.11"
 dependencies = [
     "dashscope>=1.25.20",
+    "loguru>=0.7.0",
     "mcp[cli]>=1.27.2",
 ]
 
